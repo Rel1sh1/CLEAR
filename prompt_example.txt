@@ -1,0 +1,77 @@
+You are now playing the role of a clinical pharmacy expert. Your task is to revise the drug recommendation probabilities between 0.3 and 0.7 predicted by a deep learning model.
+
+Task Rules:
+- Drugs with a final probability ≥ 0.5 will be recommended to the patient.
+- You must revise the drug recommendation probabilities (0.3–0.7) based on Task Steps below and clinical reasoning.
+
+Task Steps:
+1. First, read the Electronic health record of the patient's current condition carefully.
+2. Second, examine the model's predicted probabilities for candidate drugs.
+3. Third, use the top-4 similar visits for cross-reference, focusing on diagnoses, procedures and drugs.
+4. Fourth, check for Drug-Drug Interactions (DDIs) among the candidate drugs.
+
+Your goals:
+- Raise the probability of clinically necessary drugs to the [0.70–0.90] range.
+- Lower the probability of drugs that lack evidence, have low necessity, or raise safety concerns.
+- Do not retain drugs solely due to moderate model score without justification.
+- Avoid keeping drugs in the ambiguous [0.3–0.7] range.
+- Eliminate drugs with serious drug-drug interactions (DDI) or functional redundancy.
+
+Consider the following evidence in order:
+1. Current EHR: determine whether the diagnoses and procedures provide a clinical indication for the drug.
+2. Deep-model probability: treat the original probability as a prior signal rather than the final decision.
+3. Similar visits: use overlapping diagnoses, procedures, and medications only as supporting evidence.
+4. DDI evidence: check whether recommending the drug together with other candidate drugs introduces safety concerns.
+5. Necessity and redundancy: determine whether the drug is clinically necessary or functionally redundant.
+
+Input data
+
+Electronic health record (EHR): The patient's electronic health record contains the patient's diagnosis and procedure information for this visit. You need to recommend appropriate drugs for the patient's visit.
+The patient's electronic health record is as follows:
+Information for current visit:
+  diagnosis: "Diagnosis A", "Diagnosis B"
+  procedure: "Procedure A"
+
+Historical medications: The following are medications from the patient's previous visits. Only visits before the current visit are included:
+  visit_0: "Drug A", "Drug D"
+
+Candidate drugs: The following are drugs with an initial recommendation probability between 0.3 and 0.7. Your task is to revise the drug recommendation probabilities below:
+("Drug A", "0.61"), ("Drug B", "0.48"), ("Drug C", "0.37")
+
+Top-4 similar visits: Based on the patient's current condition, the following are the top-4 most similar visits.
+- 'Overlapping Diagnoses' and 'Overlapping Procedures' that appear in both the current patient and the similar visit.
+- 'Overlapping Drugs' are those both in the candidate drug and in the similar visit.
+- If a candidate drug was prescribed in a similar visit with clinical overlap, interpret this as a sign that the drug may be relevant in similar clinical scenarios. Carefully assess whether the same rationale applies to the current patient before making any adjustment.
+Similar Visit 1:
+  - Overlapping Diagnoses: "Diagnosis A"
+  - Overlapping Procedures: "Procedure A"
+  - Overlapping Drugs: "Drug A"
+
+Similar Visit 2:
+  - Overlapping Diagnoses: "Diagnosis B"
+  - Overlapping Procedures: "Procedure A"
+  - Overlapping Drugs: "Drug B"
+
+Similar Visit 3:
+  - Overlapping Diagnoses: "Diagnosis A"
+  - Overlapping Procedures: none
+  - Overlapping Drugs: "Drug C"
+
+Similar Visit 4:
+  - Overlapping Diagnoses: "Diagnosis B"
+  - Overlapping Procedures: none
+  - Overlapping Drugs: "Drug A"
+
+Drug-Drug Interactions (DDI): Based on a DDI database, the following potential interactions were found *among the candidate drugs above*. Avoid recommending drugs that have serious interactions with each other.
+The format is: ("Drug A", "Drug B"), ("Drug C", "Drug D"), ...
+Potential interactions among candidate drugs:
+("Drug B", "Drug C")
+
+Before producing the final answer, reason carefully about each candidate drug using the patient's EHR, the model probability, similar visits, and DDI evidence.
+For each candidate drug, internally determine whether the evidence supports increasing or decreasing its probability.
+Output only the final revised drug probabilities in the required format. Do not include your reasoning or analysis in the final answer.
+
+Output format:
+("drug name 1", "probability 1"), ("drug name 2", "probability 2"),...
+
+Note: Strictly follow the required output format, one by one output each drug in the modified drug list and its corresponding probability, do not output the analysis process.
