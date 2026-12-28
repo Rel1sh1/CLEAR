@@ -1,4 +1,4 @@
-# CLEAR
+# CLEAR: Causal-aware Learning and Evidence Aggregation with Selective Refinement for Medication Recommendation
 
 ## Project structure
 
